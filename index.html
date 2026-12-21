@@ -18,7 +18,8 @@ body{margin:0;padding:28px 0 48px;color:#26383a;
 /* ===== 页头 ===== */
 .page-head{text-align:center;margin:0 0 24px}
 .page-head h1,.page-head h1 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.page-head h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+.page-head h1 .touch-cover{position:absolute;inset:-10px 0;z-index:1;touch-action:none}
+.page-head h1{position:relative;margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
   font-size:clamp(1.55rem,5.6vw,2.1rem);font-weight:800;line-height:1.35;
   letter-spacing:.08em;color:#1f3739}
 .page-head h1 .exam-mark{margin-left:.26em;color:var(--accent);
@@ -121,7 +122,7 @@ button{cursor:pointer}
 <body>
 <div class="container">
 <header class="page-head">
-<h1>中医划经点穴<span class="exam-mark">期末考试</span></h1>
+<h1>中医划经点穴<span class="exam-mark">期末考试</span><span class="touch-cover" aria-hidden="true"></span></h1>
 <div class="head-rule"></div>
 </header>
 
@@ -243,20 +244,21 @@ function cancelHold(){
 }
 document.addEventListener('touchstart',cancelHold,{capture:true,passive:true});
 heading.addEventListener('touchstart',e=>{
+ if(e.cancelable)e.preventDefault();
  if(!get('picker').hidden || e.touches.length!==1)return;
  origin=e.touches[0];
  holdTimer=setTimeout(()=>{
   cancelHold();
   if(get('picker').hidden)editSelection();
  },3000);
-},{passive:true});
+},{passive:false});
 heading.addEventListener('touchmove',e=>{
  if(holdTimer===null)return;
  const t=e.touches[0];
  if(!t || Math.hypot(t.clientX-origin.clientX,t.clientY-origin.clientY)>12)cancelHold();
 },{passive:true});
 for(const type of ['touchend','touchcancel'])heading.addEventListener(type,cancelHold);
-heading.addEventListener('contextmenu',e=>e.preventDefault());
+for(const type of ['contextmenu','selectstart','dragstart'])heading.addEventListener(type,e=>e.preventDefault());
 window.addEventListener('blur',cancelHold);
 window.addEventListener('scroll',cancelHold,{passive:true});
 document.addEventListener('visibilitychange',cancelHold);
