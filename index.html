@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="--accent:#2a9d8f;--accent-2:#1b7a6e;--accent-soft:#e3f1ee">
+<head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中医划经点穴期末考试</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:28px 0 48px;color:#26383a;
+  background:
+    radial-gradient(circle at 12% -8%, rgba(226,205,166,.45), transparent 55%),
+    radial-gradient(circle at 94% 2%, rgba(203,214,205,.35), transparent 50%),
+    linear-gradient(180deg,#fbf8f1 0%,#f3ede1 100%);
+  min-height:100vh;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.container{max-width:740px;margin:0 auto;padding:0 16px}
+
+/* ===== 页头 ===== */
+.page-head{text-align:center;margin:0 0 24px}
+.page-head h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  font-size:clamp(1.55rem,5.6vw,2.1rem);font-weight:800;line-height:1.35;
+  letter-spacing:.08em;color:#1f3739}
+.page-head h1 .exam-mark{margin-left:.26em;color:var(--accent);
+  text-decoration:underline;text-decoration-color:var(--accent-soft);
+  text-decoration-thickness:7px;text-underline-offset:4px;white-space:nowrap}
+.head-rule{width:42px;height:3px;margin:16px auto 0;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+/* ===== 卡片基座 ===== */
+.card{background:#fffdfa;border:1px solid #eae3d5;border-radius:22px;
+  box-shadow:0 18px 42px -24px rgba(45,60,60,.30),0 2px 6px rgba(45,60,60,.04)}
+
+/* ===== 抽取按钮面板 ===== */
+.panel{max-width:460px;margin:0 auto 16px;padding:22px 20px 20px;text-align:center}
+.btn-generate{display:block;width:100%;padding:16px 14px;border:0;border-radius:15px;
+  font-family:inherit;font-size:1.04rem;font-weight:700;letter-spacing:.26em;text-indent:.26em;
+  color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 22px -16px var(--accent);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+.btn-generate:hover{transform:translateY(-2px);filter:brightness(1.03);
+  box-shadow:0 14px 26px -16px var(--accent)}
+.btn-generate:active{transform:translateY(0) scale(.992)}
+.btn-reset{padding:10px 26px;margin-top:12px;border:0;border-radius:12px;
+  font-family:inherit;font-size:.9rem;color:#6b7a78;background:#eff1ee;cursor:pointer}
+.panel-hint{margin:14px 0 0;font-size:.82rem;letter-spacing:.06em;color:#8d9b99}
+.panel-hint b{color:var(--accent);font-weight:700;font-size:.98rem;padding:0 .12em}
+
+/* ===== 结果区 ===== */
+.result-card{padding:20px}
+.countdown-bar{display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:0 0 20px;padding:13px 16px;border-radius:16px;
+  background:var(--accent-soft);border:1px solid transparent}
+.countdown-bar .cd-label{font-size:.78rem;letter-spacing:.16em;color:#8d9b99}
+.countdown-bar .cd-time{font-size:2.02rem;font-weight:800;line-height:1;color:var(--accent);
+  font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.countdown-bar.cd-warning,.countdown-bar.cd-done{background:#fdeceb;border-color:#f6cfcb}
+.countdown-bar.cd-warning .cd-time,.countdown-bar.cd-done .cd-time{color:#d62828}
+.countdown-bar.cd-warning .cd-time{animation:cdPulse 1.1s ease-in-out infinite}
+@keyframes cdPulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.result-body{display:block}
+.result-section{margin-bottom:22px}
+.result-section:last-child{margin-bottom:0}
+.section-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;
+  font-size:.95rem;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.section-title::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:currentColor;box-shadow:0 0 0 4px var(--accent-soft)}
+.section-title .count{margin-left:auto;font-size:.72rem;font-weight:600;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.result-section+.result-section .section-title{color:#a08a72}
+.result-section+.result-section .section-title::before{box-shadow:0 0 0 4px rgba(160,138,114,.15)}
+.result-section+.result-section .section-title .count{color:#a08a72;background:rgba(160,138,114,.15)}
+
+.point-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.point-card{background:#fff;border:1px solid #ece5d8;border-radius:16px;
+  padding:15px 8px 14px;text-align:center;
+  transition:transform .16s ease,box-shadow .16s ease}
+#resultContainer>.result-section:first-child .point-card{
+  background:linear-gradient(180deg,#fffdf8,#fdf6ea);border-color:#e4d7c1;
+  box-shadow:0 10px 20px -16px rgba(120,90,60,.55)}
+.point-card:hover{transform:translateY(-2px)}
+.point-meridian{font-size:.68rem;color:#9aa8a6;margin-bottom:5px;letter-spacing:.04em}
+.point-name{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  font-size:1.3rem;font-weight:700;letter-spacing:.06em;color:#22393a;line-height:1.25}
+.placeholder{text-align:center;color:#a8b3b1;padding:38px 0;font-size:.9rem;letter-spacing:.14em}
+
+.page-foot{margin:18px 0 0;text-align:center;font-size:.78rem;
+  letter-spacing:.14em;color:#a9b4b1}
+@media (max-width:420px){
+  body{padding:22px 0 38px}
+  .container{padding:0 14px}
+  .page-head{margin-bottom:20px}
+  .panel{padding:18px 16px;border-radius:18px;margin-bottom:14px}
+  .result-card{padding:16px;border-radius:18px}
+  .point-list{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .point-card{padding:13px 6px;border-radius:14px}
+  .point-name{font-size:1.14rem}
+  .countdown-bar .cd-time{font-size:1.78rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+#picker{padding:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button,input{font:inherit}
+button{cursor:pointer}
+.link{color:var(--accent-2);background:none;border:0;padding:7px;font-size:14px}
+#meter{color:var(--accent-2);font-weight:bold}
+.tip{font-size:14px;color:#60716e;margin:6px 0 12px}
+#query{width:100%;border:1px solid #dedace;border-radius:12px;padding:10px 14px;background:#fff}
+#choices{height:49vh;overflow:auto;overscroll-behavior:contain;margin-top:10px}
+#choices h3{font-size:14px;margin:14px 0 8px;color:#42615b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(77px,1fr));gap:7px}
+.grid button,#chips button{border:1px solid #e5ded1;background:#fff;color:#26383a;padding:10px 0;border-radius:10px;font-size:15px}
+.grid button[aria-pressed=true]{background:var(--accent-2);color:white}
+#chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#chips button{background:var(--accent-soft);border:none;color:#186a60;padding:5px 8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="page-head">
+<h1>中医划经点穴<span class="exam-mark">期末考试</span></h1>
+<div class="head-rule"></div>
+</header>
+
+<section class="card" id="picker">
+<div class="row"><strong>自定义选穴</strong><span id="meter" aria-live="polite"></span><button class="link" id="clearAll">清空</button><button class="link" id="cancel" hidden>取消</button></div>
+<p class="tip">选满 10 个自动收起，点击已选穴位可取消。</p>
+<input type="search" id="query" placeholder="搜索穴位或经络" aria-label="搜索穴位或经络">
+<div id="chips"></div><div id="choices"></div>
+</section>
+<main id="exam" hidden>
+<section class="card panel">
+<button class="btn-generate" id="draw" onclick="gen()">考试穴位抽取</button>
+<p class="panel-hint" id="panelHint"></p>
+</section>
+<section class="card result-card">
+<div id="countdownBar" class="countdown-bar" style="display:none">
+<span class="cd-label">剩余</span><span class="cd-time" id="cdTime">12:00</span>
+</div>
+<div class="result-body" id="resultContainer">
+<div class="placeholder">点击上方按钮开始抽穴</div>
+</div>
+</section>
+
+<button class="link" style="display:block;margin:14px auto" id="edit">重新选穴</button>
+</main></div>
+<script>
+var meridians=[
+{name:"手太阴肺经",points:["中府","云门","天府","侠白","尺泽","孔最","列缺","经渠","太渊","鱼际","少商"]},
+{name:"手阳明大肠经",points:["商阳","二间","三间","合谷","阳溪","偏历","温溜","下廉","上廉","手三里","曲池","肘髎","手五里","臂臑","肩髃","巨骨","天鼎","扶突","口禾髎","迎香"]},
+{name:"足阳明胃经",points:["承泣","四白","巨髎","地仓","大迎","颊车","下关","头维","人迎","水突","气舍","缺盆","气户","库房","屋翳","膺窗","乳中","乳根","不容","承满","梁门","关门","太乙","滑肉门","天枢","外陵","大巨","水道","归来","气冲","髀关","伏兔","阴市","梁丘","犊鼻","足三里","上巨虚","条口","下巨虚","丰隆","解溪","冲阳","陷谷","内庭","厉兑"]},
+{name:"足太阴脾经",points:["隐白","大都","太白","公孙","商丘","三阴交","漏谷","地机","阴陵泉","血海","箕门","冲门","府舍","腹结","大横","腹哀","食窦","天溪","胸乡","周荣","大包"]},
+{name:"手少阴心经",points:["极泉","青灵","少海","灵道","通里","阴郄","神门","少府","少冲"]},
+{name:"手太阳小肠经",points:["少泽","前谷","后溪","腕骨","阳谷","养老","支正","小海","肩贞","臑俞","天宗","秉风","曲垣","肩外俞","肩中俞","天窗","天容","颧髎","听宫"]},
+{name:"足太阳膀胱经",points:["睛明","攒竹","眉冲","曲差","五处","承光","通天","络却","玉枕","天柱","大杼","风门","肺俞","厥阴俞","心俞","督俞","膈俞","肝俞","胆俞","脾俞","胃俞","三焦俞","肾俞","气海俞","大肠俞","关元俞","小肠俞","膀胱俞","中膂俞","白环俞","上髎","次髎","中髎","下髎","会阳","承扶","殷门","浮郄","委阳","委中","附分","魄户","膏肓","神堂","譩譆","膈关","魂门","阳纲","意舍","胃仓","肓门","志室","胞肓","秩边","合阳","承筋","承山","飞扬","跗阳","昆仑","仆参","申脉","金门","京骨","束骨","足通谷","至阴"]},
+{name:"足少阴肾经",points:["涌泉","然谷","太溪","大钟","水泉","照海","复溜","交信","筑宾","阴谷","横骨","大赫","气穴","四满","中注","肓俞","商曲","石关","阴都","腹通谷","幽门","步廊","神封","灵墟","神藏","彧中","俞府"]},
+{name:"手厥阴心包经",points:["天池","天泉","曲泽","郄门","间使","内关","大陵","劳宫","中冲"]},
+{name:"手少阳三焦经",points:["关冲","液门","中渚","阳池","外关","支沟","会宗","三阳络","四渎","天井","清冷渊","消泺","臑会","肩髎","天髎","天牖","翳风","瘛脉","颅息","角孙","耳门","耳和髎","丝竹空"]},
+{name:"足少阳胆经",points:["瞳子髎","听会","上关","颔厌","悬颅","悬厘","曲鬓","率谷","天冲","浮白","头窍阴","完骨","本神","阳白","头临泣","目窗","正营","承灵","脑空","风池","肩井","渊腋","辄筋","日月","京门","带脉","五枢","维道","居髎","环跳","风市","中渎","膝阳关","阳陵泉","阳交","外丘","光明","阳辅","悬钟","丘墟","足临泣","地五会","侠溪","足窍阴"]},
+{name:"足厥阴肝经",points:["大敦","行间","太冲","中封","蠡沟","中都","膝关","曲泉","阴包","足五里","阴廉","急脉","章门","期门"]},
+{name:"任脉",points:["会阴","曲骨","中极","关元","石门","气海","阴交","神阙","水分","下脘","建里","中脘","上脘","巨阙","鸠尾","中庭","膻中","玉堂","紫宫","华盖","璇玑","天突","廉泉","承浆"]},
+{name:"督脉",points:["长强","腰俞","腰阳关","命门","悬枢","脊中","中枢","筋缩","至阳","灵台","神道","身柱","陶道","大椎","哑门","风府","脑户","强间","后顶","百会","前顶","囟会","上星","神庭","素髎","水沟","兑端","龈交"]}
+];
+var EXTRA="经外奇穴";
+var pointMeridian={"中府": "手太阴肺经", "尺泽": "手太阴肺经", "孔最": "手太阴肺经", "列缺": "手太阴肺经", "太渊": "手太阴肺经", "鱼际": "手太阴肺经", "少商": "手太阴肺经", "商阳": "手阳明大肠经", "合谷": "手阳明大肠经", "阳溪": "手阳明大肠经", "手三里": "手阳明大肠经", "曲池": "手阳明大肠经", "臂臑": "手阳明大肠经", "肩髃": "手阳明大肠经", "迎香": "手阳明大肠经", "承泣": "足阳明胃经", "四白": "足阳明胃经", "地仓": "足阳明胃经", "颊车": "足阳明胃经", "下关": "足阳明胃经", "头维": "足阳明胃经", "梁门": "足阳明胃经", "天枢": "足阳明胃经", "归来": "足阳明胃经", "伏兔": "足阳明胃经", "梁丘": "足阳明胃经", "足三里": "足阳明胃经", "上巨虚": "足阳明胃经", "下巨虚": "足阳明胃经", "丰隆": "足阳明胃经", "解溪": "足阳明胃经", "内庭": "足阳明胃经", "隐白": "足太阴脾经", "太白": "足太阴脾经", "公孙": "足太阴脾经", "三阴交": "足太阴脾经", "地机": "足太阴脾经", "阴陵泉": "足太阴脾经", "血海": "足太阴脾经", "大横": "足太阴脾经", "极泉": "手少阴心经", "少海": "手少阴心经", "通里": "手少阴心经", "阴郄": "手少阴心经", "神门": "手少阴心经", "少冲": "手少阴心经", "少泽": "手太阳小肠经", "后溪": "手太阳小肠经", "腕骨": "手太阳小肠经", "养老": "手太阳小肠经", "支正": "手太阳小肠经", "肩贞": "手太阳小肠经", "天宗": "手太阳小肠经", "颧髎": "手太阳小肠经", "听宫": "手太阳小肠经", "睛明": "足太阳膀胱经", "攒竹": "足太阳膀胱经", "天柱": "足太阳膀胱经", "大杼": "足太阳膀胱经", "风门": "足太阳膀胱经", "肺俞": "足太阳膀胱经", "厥阴俞": "足太阳膀胱经", "心俞": "足太阳膀胱经", "膈俞": "足太阳膀胱经", "肝俞": "足太阳膀胱经", "胆俞": "足太阳膀胱经", "脾俞": "足太阳膀胱经", "胃俞": "足太阳膀胱经", "肾俞": "足太阳膀胱经", "大肠俞": "足太阳膀胱经", "次髎": "足太阳膀胱经", "委中": "足太阳膀胱经", "膏肓": "足太阳膀胱经", "志室": "足太阳膀胱经", "秩边": "足太阳膀胱经", "承山": "足太阳膀胱经", "飞扬": "足太阳膀胱经", "昆仑": "足太阳膀胱经", "申脉": "足太阳膀胱经", "京骨": "足太阳膀胱经", "至阴": "足太阳膀胱经", "云门": "手太阴肺经", "天府": "手太阴肺经", "侠白": "手太阴肺经", "经渠": "手太阴肺经", "二间": "手阳明大肠经", "三间": "手阳明大肠经", "偏历": "手阳明大肠经", "温溜": "手阳明大肠经", "下廉": "手阳明大肠经", "上廉": "手阳明大肠经", "肘髎": "手阳明大肠经", "手五里": "手阳明大肠经", "巨骨": "手阳明大肠经", "天鼎": "手阳明大肠经", "扶突": "手阳明大肠经", "口禾髎": "手阳明大肠经", "巨髎": "足阳明胃经", "大迎": "足阳明胃经", "人迎": "足阳明胃经", "水突": "足阳明胃经", "气舍": "足阳明胃经", "缺盆": "足阳明胃经", "气户": "足阳明胃经", "库房": "足阳明胃经", "不容": "足阳明胃经", "承满": "足阳明胃经", "关门": "足阳明胃经", "太乙": "足阳明胃经", "滑肉门": "足阳明胃经", "外陵": "足阳明胃经", "大巨": "足阳明胃经", "水道": "足阳明胃经", "气冲": "足阳明胃经", "阴市": "足阳明胃经", "犊鼻": "足阳明胃经", "条口": "足阳明胃经", "厉兑": "足阳明胃经", "大都": "足太阴脾经", "商丘": "足太阴脾经", "漏谷": "足太阴脾经", "箕门": "足太阴脾经", "冲门": "足太阴脾经", "腹哀": "足太阴脾经", "青灵": "手少阴心经", "灵道": "手少阴心经", "少府": "手少阴心经", "前谷": "手太阳小肠经", "阳谷": "手太阳小肠经", "小海": "手太阳小肠经", "臑俞": "手太阳小肠经", "秉风": "手太阳小肠经", "曲垣": "手太阳小肠经", "肩外俞": "手太阳小肠经", "肩中俞": "手太阳小肠经", "天窗": "手太阳小肠经", "天容": "手太阳小肠经", "眉冲": "足太阳膀胱经", "曲差": "足太阳膀胱经", "五处": "足太阳膀胱经", "承光": "足太阳膀胱经", "通天": "足太阳膀胱经", "络却": "足太阳膀胱经", "玉枕": "足太阳膀胱经", "督俞": "足太阳膀胱经", "三焦俞": "足太阳膀胱经", "气海俞": "足太阳膀胱经", "关元俞": "足太阳膀胱经", "小肠俞": "足太阳膀胱经", "膀胱俞": "足太阳膀胱经", "上髎": "足太阳膀胱经", "承扶": "足太阳膀胱经", "殷门": "足太阳膀胱经", "浮郄": "足太阳膀胱经", "委阳": "足太阳膀胱经", "附分": "足太阳膀胱经", "魄户": "足太阳膀胱经", "神堂": "足太阳膀胱经", "譩譆": "足太阳膀胱经", "膈关": "足太阳膀胱经", "魂门": "足太阳膀胱经", "阳纲": "足太阳膀胱经", "意舍": "足太阳膀胱经", "胃仓": "足太阳膀胱经", "肓门": "足太阳膀胱经", "胞肓": "足太阳膀胱经", "合阳": "足太阳膀胱经", "承筋": "足太阳膀胱经", "跗阳": "足太阳膀胱经", "仆参": "足太阳膀胱经", "金门": "足太阳膀胱经", "束骨": "足太阳膀胱经", "足通谷": "足太阳膀胱经", "涌泉": "足少阴肾经", "然谷": "足少阴肾经", "太溪": "足少阴肾经", "照海": "足少阴肾经", "复溜": "足少阴肾经", "俞府": "足少阴肾经", "曲泽": "手厥阴心包经", "郄门": "手厥阴心包经", "间使": "手厥阴心包经", "内关": "手厥阴心包经", "大陵": "手厥阴心包经", "劳宫": "手厥阴心包经", "中冲": "手厥阴心包经", "关冲": "手少阳三焦经", "中渚": "手少阳三焦经", "阳池": "手少阳三焦经", "外关": "手少阳三焦经", "支沟": "手少阳三焦经", "肩髎": "手少阳三焦经", "翳风": "手少阳三焦经", "耳门": "手少阳三焦经", "丝竹空": "手少阳三焦经", "瞳子髎": "足少阳胆经", "听会": "足少阳胆经", "率谷": "足少阳胆经", "完骨": "足少阳胆经", "本神": "足少阳胆经", "阳白": "足少阳胆经", "风池": "足少阳胆经", "肩井": "足少阳胆经", "日月": "足少阳胆经", "京门": "足少阳胆经", "带脉": "足少阳胆经", "环跳": "足少阳胆经", "风市": "足少阳胆经", "阳陵泉": "足少阳胆经", "光明": "足少阳胆经", "悬钟": "足少阳胆经", "丘墟": "足少阳胆经", "足临泣": "足少阳胆经", "侠溪": "足少阳胆经", "大敦": "足厥阴肝经", "行间": "足厥阴肝经", "太冲": "足厥阴肝经", "曲泉": "足厥阴肝经", "章门": "足厥阴肝经", "期门": "足厥阴肝经", "中极": "任脉", "关元": "任脉", "气海": "任脉", "神阙": "任脉", "水分": "任脉", "中脘": "任脉", "巨阙": "任脉", "天突": "任脉", "廉泉": "任脉", "承浆": "任脉", "腰阳关": "督脉", "命门": "督脉", "大椎": "督脉", "哑门": "督脉", "风府": "督脉", "百会": "督脉", "上星": "督脉", "神庭": "督脉", "素髎": "督脉", "水沟": "督脉", "印堂": "经外奇穴", "大钟": "足少阴肾经", "水泉": "足少阴肾经", "交信": "足少阴肾经", "筑宾": "足少阴肾经", "阴谷": "足少阴肾经", "横骨": "足少阴肾经", "大赫": "足少阴肾经", "气穴": "足少阴肾经", "四满": "足少阴肾经", "中注": "足少阴肾经", "肓俞": "足少阴肾经", "商曲": "足少阴肾经", "石关": "足少阴肾经", "阴都": "足少阴肾经", "腹通谷": "足少阴肾经", "幽门": "足少阴肾经", "彧中": "足少阴肾经", "天泉": "手厥阴心包经", "液门": "手少阳三焦经", "会宗": "手少阳三焦经", "三阳络": "手少阳三焦经", "四渎": "手少阳三焦经", "天井": "手少阳三焦经", "清冷渊": "手少阳三焦经", "消泺": "手少阳三焦经", "臑会": "手少阳三焦经", "天髎": "手少阳三焦经", "天牖": "手少阳三焦经", "瘛脉": "手少阳三焦经", "颅息": "手少阳三焦经", "角孙": "手少阳三焦经", "耳和髎": "手少阳三焦经", "上关": "足少阳胆经", "颔厌": "足少阳胆经", "悬颅": "足少阳胆经", "悬厘": "足少阳胆经", "曲鬓": "足少阳胆经", "天冲": "足少阳胆经", "浮白": "足少阳胆经", "头窍阴": "足少阳胆经", "头临泣": "足少阳胆经", "目窗": "足少阳胆经", "正营": "足少阳胆经", "承灵": "足少阳胆经", "脑空": "足少阳胆经", "五枢": "足少阳胆经", "维道": "足少阳胆经", "居髎": "足少阳胆经", "中渎": "足少阳胆经", "膝阳关": "足少阳胆经", "阳交": "足少阳胆经", "外丘": "足少阳胆经", "阳辅": "足少阳胆经", "地五会": "足少阳胆经", "足窍阴": "足少阳胆经", "中封": "足厥阴肝经", "蠡沟": "足厥阴肝经", "中都": "足厥阴肝经", "膝关": "足厥阴肝经", "阴包": "足厥阴肝经", "急脉": "足厥阴肝经", "曲骨": "任脉", "石门": "任脉", "阴交": "任脉", "下脘": "任脉", "建里": "任脉", "上脘": "任脉", "腰俞": "督脉", "悬枢": "督脉", "脊中": "督脉", "中枢": "督脉", "筋缩": "督脉", "至阳": "督脉", "灵台": "督脉", "神道": "督脉", "身柱": "督脉", "陶道": "督脉", "脑户": "督脉", "强间": "督脉", "后顶": "督脉", "前顶": "督脉", "囟会": "督脉", "兑端": "督脉", "四神聪": "经外奇穴", "鱼腰": "经外奇穴", "太阳": "经外奇穴", "上迎香": "经外奇穴", "翳明": "经外奇穴", "安眠": "经外奇穴", "颈百劳": "经外奇穴", "定喘": "经外奇穴", "子宫": "经外奇穴", "腰眼": "经外奇穴", "二白": "经外奇穴", "腰痛点": "经外奇穴", "四缝": "经外奇穴", "外劳宫": "经外奇穴", "十宣": "经外奇穴", "胆囊": "经外奇穴", "阑尾": "经外奇穴", "鹤顶": "经外奇穴"};
+var meridianIndex={"手太阴肺经": 0, "手阳明大肠经": 1, "足阳明胃经": 2, "足太阴脾经": 3, "手少阴心经": 4, "手太阳小肠经": 5, "足太阳膀胱经": 6, "足少阴肾经": 7, "手厥阴心包经": 8, "手少阳三焦经": 9, "足少阳胆经": 10, "足厥阴肝经": 11, "任脉": 12, "督脉": 13};
+var pointIndex={"中府": 0, "云门": 1, "天府": 2, "侠白": 3, "尺泽": 4, "孔最": 5, "列缺": 6, "经渠": 7, "太渊": 8, "鱼际": 9, "少商": 10, "商阳": 0, "二间": 1, "三间": 2, "合谷": 3, "阳溪": 4, "偏历": 5, "温溜": 6, "下廉": 7, "上廉": 8, "手三里": 9, "曲池": 10, "肘髎": 11, "手五里": 12, "臂臑": 13, "肩髃": 14, "巨骨": 15, "天鼎": 16, "扶突": 17, "口禾髎": 18, "迎香": 19, "承泣": 0, "四白": 1, "巨髎": 2, "地仓": 3, "大迎": 4, "颊车": 5, "下关": 6, "头维": 7, "人迎": 8, "水突": 9, "气舍": 10, "缺盆": 11, "气户": 12, "库房": 13, "屋翳": 14, "膺窗": 15, "乳中": 16, "乳根": 17, "不容": 18, "承满": 19, "梁门": 20, "关门": 21, "太乙": 22, "滑肉门": 23, "天枢": 24, "外陵": 25, "大巨": 26, "水道": 27, "归来": 28, "气冲": 29, "髀关": 30, "伏兔": 31, "阴市": 32, "梁丘": 33, "犊鼻": 34, "足三里": 35, "上巨虚": 36, "条口": 37, "下巨虚": 38, "丰隆": 39, "解溪": 40, "冲阳": 41, "陷谷": 42, "内庭": 43, "厉兑": 44, "隐白": 0, "大都": 1, "太白": 2, "公孙": 3, "商丘": 4, "三阴交": 5, "漏谷": 6, "地机": 7, "阴陵泉": 8, "血海": 9, "箕门": 10, "冲门": 11, "府舍": 12, "腹结": 13, "大横": 14, "腹哀": 15, "食窦": 16, "天溪": 17, "胸乡": 18, "周荣": 19, "大包": 20, "极泉": 0, "青灵": 1, "少海": 2, "灵道": 3, "通里": 4, "阴郄": 5, "神门": 6, "少府": 7, "少冲": 8, "少泽": 0, "前谷": 1, "后溪": 2, "腕骨": 3, "阳谷": 4, "养老": 5, "支正": 6, "小海": 7, "肩贞": 8, "臑俞": 9, "天宗": 10, "秉风": 11, "曲垣": 12, "肩外俞": 13, "肩中俞": 14, "天窗": 15, "天容": 16, "颧髎": 17, "听宫": 18, "睛明": 0, "攒竹": 1, "眉冲": 2, "曲差": 3, "五处": 4, "承光": 5, "通天": 6, "络却": 7, "玉枕": 8, "天柱": 9, "大杼": 10, "风门": 11, "肺俞": 12, "厥阴俞": 13, "心俞": 14, "督俞": 15, "膈俞": 16, "肝俞": 17, "胆俞": 18, "脾俞": 19, "胃俞": 20, "三焦俞": 21, "肾俞": 22, "气海俞": 23, "大肠俞": 24, "关元俞": 25, "小肠俞": 26, "膀胱俞": 27, "中膂俞": 28, "白环俞": 29, "上髎": 30, "次髎": 31, "中髎": 32, "下髎": 33, "会阳": 34, "承扶": 35, "殷门": 36, "浮郄": 37, "委阳": 38, "委中": 39, "附分": 40, "魄户": 41, "膏肓": 42, "神堂": 43, "譩譆": 44, "膈关": 45, "魂门": 46, "阳纲": 47, "意舍": 48, "胃仓": 49, "肓门": 50, "志室": 51, "胞肓": 52, "秩边": 53, "合阳": 54, "承筋": 55, "承山": 56, "飞扬": 57, "跗阳": 58, "昆仑": 59, "仆参": 60, "申脉": 61, "金门": 62, "京骨": 63, "束骨": 64, "足通谷": 65, "至阴": 66, "涌泉": 0, "然谷": 1, "太溪": 2, "大钟": 3, "水泉": 4, "照海": 5, "复溜": 6, "交信": 7, "筑宾": 8, "阴谷": 9, "横骨": 10, "大赫": 11, "气穴": 12, "四满": 13, "中注": 14, "肓俞": 15, "商曲": 16, "石关": 17, "阴都": 18, "腹通谷": 19, "幽门": 20, "步廊": 21, "神封": 22, "灵墟": 23, "神藏": 24, "彧中": 25, "俞府": 26, "天池": 0, "天泉": 1, "曲泽": 2, "郄门": 3, "间使": 4, "内关": 5, "大陵": 6, "劳宫": 7, "中冲": 8, "关冲": 0, "液门": 1, "中渚": 2, "阳池": 3, "外关": 4, "支沟": 5, "会宗": 6, "三阳络": 7, "四渎": 8, "天井": 9, "清冷渊": 10, "消泺": 11, "臑会": 12, "肩髎": 13, "天髎": 14, "天牖": 15, "翳风": 16, "瘛脉": 17, "颅息": 18, "角孙": 19, "耳门": 20, "耳和髎": 21, "丝竹空": 22, "瞳子髎": 0, "听会": 1, "上关": 2, "颔厌": 3, "悬颅": 4, "悬厘": 5, "曲鬓": 6, "率谷": 7, "天冲": 8, "浮白": 9, "头窍阴": 10, "完骨": 11, "本神": 12, "阳白": 13, "头临泣": 14, "目窗": 15, "正营": 16, "承灵": 17, "脑空": 18, "风池": 19, "肩井": 20, "渊腋": 21, "辄筋": 22, "日月": 23, "京门": 24, "带脉": 25, "五枢": 26, "维道": 27, "居髎": 28, "环跳": 29, "风市": 30, "中渎": 31, "膝阳关": 32, "阳陵泉": 33, "阳交": 34, "外丘": 35, "光明": 36, "阳辅": 37, "悬钟": 38, "丘墟": 39, "足临泣": 40, "地五会": 41, "侠溪": 42, "足窍阴": 43, "大敦": 0, "行间": 1, "太冲": 2, "中封": 3, "蠡沟": 4, "中都": 5, "膝关": 6, "曲泉": 7, "阴包": 8, "足五里": 9, "阴廉": 10, "急脉": 11, "章门": 12, "期门": 13, "会阴": 0, "曲骨": 1, "中极": 2, "关元": 3, "石门": 4, "气海": 5, "阴交": 6, "神阙": 7, "水分": 8, "下脘": 9, "建里": 10, "中脘": 11, "上脘": 12, "巨阙": 13, "鸠尾": 14, "中庭": 15, "膻中": 16, "玉堂": 17, "紫宫": 18, "华盖": 19, "璇玑": 20, "天突": 21, "廉泉": 22, "承浆": 23, "长强": 0, "腰俞": 1, "腰阳关": 2, "命门": 3, "悬枢": 4, "脊中": 5, "中枢": 6, "筋缩": 7, "至阳": 8, "灵台": 9, "神道": 10, "身柱": 11, "陶道": 12, "大椎": 13, "哑门": 14, "风府": 15, "脑户": 16, "强间": 17, "后顶": 18, "百会": 19, "前顶": 20, "囟会": 21, "上星": 22, "神庭": 23, "素髎": 24, "水沟": 25, "兑端": 26, "龈交": 27};
+var keyPool={midterm:["中府", "尺泽", "孔最", "列缺", "太渊", "鱼际", "少商", "商阳", "合谷", "阳溪", "手三里", "曲池", "臂臑", "肩髃", "迎香", "承泣", "四白", "地仓", "颊车", "下关", "头维", "梁门", "天枢", "归来", "伏兔", "梁丘", "足三里", "上巨虚", "下巨虚", "丰隆", "解溪", "内庭", "隐白", "太白", "公孙", "三阴交", "地机", "阴陵泉", "血海", "大横", "极泉", "少海", "通里", "阴郄", "神门", "少冲", "少泽", "后溪", "腕骨", "养老", "支正", "肩贞", "天宗", "颧髎", "听宫", "睛明", "攒竹", "天柱", "大杼", "风门", "肺俞", "厥阴俞", "心俞", "膈俞", "肝俞", "胆俞", "脾俞", "胃俞", "肾俞", "大肠俞", "次髎", "委中", "膏肓", "志室", "秩边", "承山", "飞扬", "昆仑", "申脉", "京骨", "至阴"],final:["中府", "尺泽", "孔最", "列缺", "太渊", "鱼际", "少商", "商阳", "合谷", "阳溪", "手三里", "曲池", "臂臑", "肩髃", "迎香", "承泣", "四白", "地仓", "颊车", "下关", "头维", "梁门", "天枢", "归来", "伏兔", "梁丘", "足三里", "上巨虚", "下巨虚", "丰隆", "解溪", "内庭", "隐白", "太白", "公孙", "三阴交", "地机", "阴陵泉", "血海", "大横", "极泉", "少海", "通里", "阴郄", "神门", "少冲", "少泽", "后溪", "腕骨", "养老", "支正", "肩贞", "天宗", "颧髎", "听宫", "睛明", "攒竹", "天柱", "大杼", "风门", "肺俞", "厥阴俞", "心俞", "膈俞", "肝俞", "胆俞", "脾俞", "胃俞", "肾俞", "大肠俞", "次髎", "委中", "膏肓", "志室", "秩边", "承山", "飞扬", "昆仑", "申脉", "京骨", "至阴", "涌泉", "然谷", "太溪", "照海", "复溜", "俞府", "曲泽", "郄门", "间使", "内关", "大陵", "劳宫", "中冲", "关冲", "中渚", "阳池", "外关", "支沟", "肩髎", "翳风", "耳门", "丝竹空", "瞳子髎", "听会", "率谷", "完骨", "本神", "阳白", "风池", "肩井", "日月", "京门", "带脉", "环跳", "风市", "阳陵泉", "光明", "悬钟", "丘墟", "足临泣", "侠溪", "大敦", "行间", "太冲", "曲泉", "章门", "期门", "中极", "关元", "气海", "神阙", "水分", "中脘", "巨阙", "天突", "廉泉", "承浆", "腰阳关", "命门", "大椎", "哑门", "风府", "百会", "上星", "神庭", "素髎", "水沟", "印堂"]};
+var nonKeyPool={midterm:["云门", "天府", "侠白", "经渠", "二间", "三间", "偏历", "温溜", "下廉", "上廉", "肘髎", "手五里", "巨骨", "天鼎", "扶突", "口禾髎", "巨髎", "大迎", "人迎", "水突", "气舍", "缺盆", "气户", "库房", "不容", "承满", "关门", "太乙", "滑肉门", "外陵", "大巨", "水道", "气冲", "阴市", "犊鼻", "条口", "厉兑", "大都", "商丘", "漏谷", "箕门", "冲门", "腹哀", "青灵", "灵道", "少府", "前谷", "阳谷", "小海", "臑俞", "秉风", "曲垣", "肩外俞", "肩中俞", "天窗", "天容", "眉冲", "曲差", "五处", "承光", "通天", "络却", "玉枕", "督俞", "三焦俞", "气海俞", "关元俞", "小肠俞", "膀胱俞", "上髎", "承扶", "殷门", "浮郄", "委阳", "附分", "魄户", "神堂", "譩譆", "膈关", "魂门", "阳纲", "意舍", "胃仓", "肓门", "胞肓", "合阳", "承筋", "跗阳", "仆参", "金门", "束骨", "足通谷"],final:["云门", "天府", "侠白", "经渠", "二间", "三间", "偏历", "温溜", "下廉", "上廉", "肘髎", "手五里", "巨骨", "天鼎", "扶突", "口禾髎", "巨髎", "大迎", "人迎", "水突", "气舍", "缺盆", "气户", "库房", "不容", "承满", "关门", "太乙", "滑肉门", "外陵", "大巨", "水道", "气冲", "阴市", "犊鼻", "条口", "厉兑", "大都", "商丘", "漏谷", "箕门", "冲门", "腹哀", "青灵", "灵道", "少府", "前谷", "阳谷", "小海", "臑俞", "秉风", "曲垣", "肩外俞", "肩中俞", "天窗", "天容", "眉冲", "曲差", "五处", "承光", "通天", "络却", "玉枕", "督俞", "三焦俞", "气海俞", "关元俞", "小肠俞", "膀胱俞", "上髎", "承扶", "殷门", "浮郄", "委阳", "附分", "魄户", "神堂", "譩譆", "膈关", "魂门", "阳纲", "意舍", "胃仓", "肓门", "胞肓", "合阳", "承筋", "跗阳", "仆参", "金门", "大钟", "水泉", "交信", "筑宾", "阴谷", "横骨", "大赫", "气穴", "四满", "中注", "肓俞", "商曲", "束骨", "足通谷", "石关", "阴都", "腹通谷", "幽门", "彧中", "天泉", "液门", "会宗", "三阳络", "四渎", "天井", "清冷渊", "消泺", "臑会", "天髎", "天牖", "瘛脉", "颅息", "角孙", "耳和髎", "上关", "颔厌", "悬颅", "悬厘", "曲鬓", "天冲", "浮白", "头窍阴", "头临泣", "目窗", "正营", "承灵", "脑空", "五枢", "维道", "居髎", "中渎", "膝阳关", "阳交", "外丘", "阳辅", "地五会", "足窍阴", "中封", "蠡沟", "中都", "膝关", "阴包", "急脉", "曲骨", "石门", "阴交", "下脘", "建里", "上脘", "腰俞", "悬枢", "脊中", "中枢", "筋缩", "至阳", "灵台", "神道", "身柱", "陶道", "脑户", "强间", "后顶", "前顶", "囟会", "兑端", "四神聪", "鱼腰", "太阳", "上迎香", "翳明", "安眠", "颈百劳", "定喘", "子宫", "腰眼", "二白", "腰痛点", "四缝", "外劳宫", "十宣", "胆囊", "阑尾", "鹤顶"]};
+function sample(arr,k){
+  var pool=arr.slice(),n=Math.min(k,pool.length),out=[];
+  for(var i=0;i<n;i++){out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
+  return out;
+}
+function wrap(names){return names.map(function(p){return {n:p,m:pointMeridian[p]||EXTRA};});}
+
+const get=id=>document.getElementById(id);
+const keySet=new Set(keyPool.final);
+const names=[...new Set([...keyPool.final,...nonKeyPool.final,...keyPool.midterm,...nonKeyPool.midterm])];
+const groups=[...meridians.map(m=>m.name),EXTRA];
+let fixed=[],draft=new Set();
+const storageKey='acupoints.fixed.v1';
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(Array.isArray(saved)&&saved.length===10&&new Set(saved).size===10&&saved.every(n=>names.includes(n)))fixed=saved;
+}catch{}
+function showExam(){
+ get('picker').hidden=true;
+ get('exam').hidden=false;
+ const count=fixed.filter(n=>keySet.has(n)).length;
+ get('panelHint').innerHTML='已固定 10 个 · 重点 <b>'+count+'</b> 个 · 非重点 <b>'+(10-count)+'</b> 个';
+ window.scrollTo(0,0);
+}
+function choose(n){
+ if(draft.has(n))draft.delete(n);else draft.add(n);
+ if(draft.size===10){
+  fixed=[...draft];
+  try{localStorage.setItem(storageKey,JSON.stringify(fixed))}catch{}
+  stopCountdown();
+  get('countdownBar').style.display='none';
+  get('resultContainer').innerHTML='<div class="placeholder">点击上方按钮开始抽穴</div>';
+  showExam();
+  return;
+ }
+ update();
+}
+function button(n,label){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=()=>choose(n);b.dataset.name=n;return b;
+}
+function update(){
+ get('meter').textContent=draft.size+' / 10';
+ get('chips').replaceChildren(...Array.from(draft,n=>button(n,n+' ×')));
+ get('choices').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',draft.has(b.dataset.name)));
+}
+function filter(){
+ const box=get('choices'),q=get('query').value.trim();
+ box.replaceChildren();
+ for(const group of groups){
+  const matches=names.filter(n=>(pointMeridian[n]||EXTRA)===group&&(n.includes(q)||group.includes(q))).sort((a,b)=>pointIndex[a]-pointIndex[b]);
+  if(!matches.length)continue;
+  const h=document.createElement('h3'),grid=document.createElement('div');
+  h.textContent=group;grid.className='grid';
+  grid.append(...matches.map(n=>button(n,n)));box.append(h,grid);
+ }
+ if(!box.children.length)box.textContent='未找到匹配的穴位';
+ box.scrollTop=0;update();
+}
+function editSelection(){
+ draft=new Set(fixed);get('query').value='';
+ get('exam').hidden=true;get('picker').hidden=false;get('cancel').hidden=!fixed.length;
+ filter();window.scrollTo(0,0);
+}
+get('query').oninput=filter;
+get('clearAll').onclick=()=>{draft.clear();get('query').value='';filter()};
+get('edit').onclick=editSelection;
+get('cancel').onclick=showExam;
+if(fixed.length)showExam();else editSelection();
+function gen(){
+ if(fixed.length!==10)return;
+ const show=false;
+ const shuffled=sample(fixed,10);
+ const keyArr=wrap(shuffled.filter(n=>keySet.has(n)));
+ const nonArr=wrap(shuffled.filter(n=>!keySet.has(n)));
+  var ct=document.getElementById('resultContainer');ct.innerHTML='';
+  function renderGroup(title,items){
+    if(items.length===0)return;
+    var sec=document.createElement('div');sec.className='result-section';
+    var st=document.createElement('div');st.className='section-title';
+    st.innerHTML='<span>'+title+'</span><span class="count">'+items.length+' 个</span>';sec.appendChild(st);
+    var list=document.createElement('div');list.className='point-list';
+    items.forEach(function(item){var el=document.createElement('div');el.className='point-card';
+      var h='';if(show)h+='<div class="point-meridian">'+item.m+'</div>';
+      h+='<div class="point-name">'+item.n+'</div>';el.innerHTML=h;list.appendChild(el);});
+    sec.appendChild(list);ct.appendChild(sec);
+  }
+  renderGroup('重点穴位',keyArr);
+  renderGroup('非重点穴位',nonArr);
+  startCountdown(12*60);
+}
+
+var cdTimer=null;
+function fmt(s){var m=Math.floor(s/60),ss=s%60;return (m<10?'0'+m:m)+':'+(ss<10?'0'+ss:ss);}
+function stopCountdown(){if(cdTimer){clearInterval(cdTimer);cdTimer=null;}}
+function startCountdown(seconds){
+  stopCountdown();
+  var bar=document.getElementById('countdownBar');
+  var timeEl=document.getElementById('cdTime');
+  if(!bar||!timeEl)return;
+  bar.style.display='flex';
+  bar.classList.remove('cd-warning','cd-done');
+  var remain=seconds;
+  timeEl.textContent=fmt(remain);
+  cdTimer=setInterval(function(){
+    remain--;
+    if(remain<=60)bar.classList.add('cd-warning');
+    if(remain<=0){
+      stopCountdown();
+      bar.classList.remove('cd-warning');
+      bar.classList.add('cd-done');
+      timeEl.textContent='时间到';
+      return;
+    }
+    timeEl.textContent=fmt(remain);
+  },1000);
+}
+
+</script></body></html>
