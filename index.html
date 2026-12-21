@@ -144,7 +144,6 @@ button{cursor:pointer}
 </div>
 </section>
 
-<button class="link" style="display:block;margin:14px auto" id="edit">重新选穴</button>
 </main></div>
 <script>
 var meridians=[
@@ -190,7 +189,7 @@ function showExam(){
  get('picker').hidden=true;
  get('exam').hidden=false;
  const count=fixed.filter(n=>keySet.has(n)).length;
- get('panelHint').innerHTML='已固定 10 个 · 重点 <b>'+count+'</b> 个 · 非重点 <b>'+(10-count)+'</b> 个';
+ get('panelHint').innerHTML='重点 <b>'+count+'</b> 个 · 非重点 <b>'+(10-count)+'</b> 个';
  window.scrollTo(0,0);
 }
 function choose(n){
@@ -235,7 +234,12 @@ function editSelection(){
 }
 get('query').oninput=filter;
 get('clearAll').onclick=()=>{draft.clear();get('query').value='';filter()};
-get('edit').onclick=editSelection;
+document.addEventListener('keydown',event=>{
+ if(event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey && event.key.toLowerCase()==='m' && get('picker').hidden){
+  event.preventDefault();
+  editSelection();
+ }
+});
 get('cancel').onclick=showExam;
 if(fixed.length)showExam();else editSelection();
 function gen(){
